@@ -3,13 +3,17 @@ import 'package:provider/provider.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/dashboard_provider.dart';
 import '../../../providers/emergency_provider.dart';
+import '../../../providers/disaster_intelligence_provider.dart';
+import '../../../providers/responder_provider.dart';
+import '../../../providers/notification_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../theme/tokens/colors.dart';
 import '../../../theme/components/app_components.dart';
+import '../../disaster_intelligence/screens/disaster_intelligence_hub_screen.dart';
 
 class DashboardHomeScreen extends StatefulWidget {
-  const DashboardHomeScreen({Key? key}) : super(key: key);
+  const DashboardHomeScreen({super.key});
 
   @override
   State<DashboardHomeScreen> createState() => _DashboardHomeScreenState();
@@ -23,6 +27,8 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
       context.read<DashboardProvider>().updateLocation();
       context.read<EmergencyProvider>().initializeSpeech();
       context.read<EmergencyProvider>().startSensorMonitoring();
+      final notif = context.read<NotificationProvider>();
+      context.read<DisasterIntelligenceProvider>().initializeIntelligence(notificationProvider: notif);
     });
   }
 
@@ -33,6 +39,11 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
       appBar: AppBar(
         title: const Text('Rapid Response Dashboard'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.home_outlined),
+            tooltip: 'ResQ AI Home',
+            onPressed: () => Navigator.of(context).pushReplacementNamed('/home'),
+          ),
           IconButton(
             icon: const Icon(Icons.notifications),
             onPressed: () =>
@@ -53,24 +64,143 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // User greeting
-                  Text(
-                    'Hello, ${authProvider.currentUser?.name ?? 'User'}',
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
+                  // User greeting & Role switcher
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Hello, ${authProvider.currentUser?.name ?? 'User'}',
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black87,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Role: ${authProvider.currentUser?.role.toUpperCase() ?? 'USER'}',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.orangeAccent,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      // Role Selector dropdown
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: DropdownButton<String>(
+                          value: (authProvider.currentUser?.role.toLowerCase() == 'responder' || authProvider.currentUser?.role.toLowerCase() == 'volunteer')
+                              ? authProvider.currentUser?.role.toLowerCase()
+                              : 'user',
+                          underline: const SizedBox.shrink(),
+                          icon: const Icon(Icons.arrow_drop_down, size: 20),
+                          items: const [
+                            DropdownMenuItem(value: 'user', child: Text('Citizen', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold))),
+                            DropdownMenuItem(value: 'volunteer', child: Text('Volunteer', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold))),
+                            DropdownMenuItem(value: 'responder', child: Text('Responder', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold))),
+                          ],
+                          onChanged: (newRole) {
+                            if (newRole != null) {
+                              authProvider.updateUserRole(newRole);
+                            }
+                          },
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Role: ${authProvider.currentUser?.role?.toUpperCase() ?? 'USER'}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.orangeAccent,
+                  const SizedBox(height: 16),
+
+                  // ==================== RESPONDER OPERATIONS HUB PREVIEW ====================
+                  if (authProvider.currentUser?.role.toLowerCase() == 'responder' || authProvider.currentUser?.role.toLowerCase() == 'emergency')
+                    Consumer<ResponderProvider>(
+                      builder: (context, resp, _) {
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 20),
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: const Color(0xFF334155)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Row(
+                                    children: [
+                                      Icon(Icons.shield, color: AppColors.primaryBlue, size: 18),
+                                      SizedBox(width: 8),
+                                      Text(
+                                        'RESPONDER OPERATIONS',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 13,
+                                          fontFamily: 'monospace',
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primaryBlue.withValues(alpha: 0.2),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      resp.availabilityStatus,
+                                      style: const TextStyle(
+                                        color: AppColors.primaryBlue,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                resp.activeAssignment != null
+                                    ? 'Active Dispatch: ${resp.activeAssignment!.incidentTitle ?? resp.activeAssignment!.id}'
+                                    : 'No active dispatches. Ready for field deployment.',
+                                style: const TextStyle(color: Colors.white70, fontSize: 12),
+                              ),
+                              const SizedBox(height: 14),
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton.icon(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.primaryBlue,
+                                    foregroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                  ),
+                                  onPressed: () => Navigator.of(context).pushNamed('/responder-operations'),
+                                  icon: const Icon(Icons.flash_on, size: 16),
+                                  label: const Text('OPEN OPERATIONS CENTER', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
-                  ),
-                  const SizedBox(height: 24),
+
                   // Location card
                   InfoCard(
                     title: 'Your Location',
@@ -107,7 +237,285 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 24),
+                  // Citizen Incident Intake Card (SIH Disaster Intake)
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.06),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.25), width: 1.5),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: AppColors.primary,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(Icons.campaign, color: Colors.white, size: 22),
+                            ),
+                            const SizedBox(width: 12),
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Report Disaster Incident',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Fire • Flood • Collapse • Road Hazard',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'Submit detailed field reports with photos, video recordings, and AI situational triage. Anonymous submission supported.',
+                          style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.3),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: ElevatedButton.icon(
+                                onPressed: () => Navigator.of(context).pushNamed('/incident-report'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.primary,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  elevation: 2,
+                                ),
+                                icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
+                                label: const Text('REPORT INCIDENT', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              flex: 2,
+                              child: OutlinedButton.icon(
+                                onPressed: () => Navigator.of(context).pushNamed('/incident-tracking'),
+                                style: OutlinedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                ),
+                                icon: const Icon(Icons.track_changes, size: 16),
+                                label: const Text('TRACK', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Before-Disaster Intelligence Overview Card (Phase 2.3)
+                  Consumer<DisasterIntelligenceProvider>(
+                    builder: (context, diProvider, _) {
+                      Color riskColor = AppColors.success;
+                      String riskLabel = 'Zone Clear';
+                      if (diProvider.riskStatus == LocationRiskStatus.inside) {
+                        riskColor = AppColors.critical;
+                        riskLabel = 'Inside Hazard Zone';
+                      } else if (diProvider.riskStatus == LocationRiskStatus.near) {
+                        riskColor = AppColors.warning;
+                        riskLabel = 'Near Hazard Zone';
+                      }
+
+                      return Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).cardColor,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppColors.gray200),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(Icons.shield, color: AppColors.primary, size: 20),
+                                const SizedBox(width: 8),
+                                const Expanded(
+                                  child: Text(
+                                    'Early Warning & Intelligence',
+                                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: riskColor.withValues(alpha: 0.12),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: Text(
+                                    riskLabel,
+                                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: riskColor),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                // Weather Pill
+                                Expanded(
+                                  child: InkWell(
+                                    onTap: () => Navigator.of(context).push(
+                                      MaterialPageRoute(builder: (_) => const DisasterIntelligenceHubScreen(initialTabIndex: 1)),
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.surfaceLight,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const Row(
+                                            children: [
+                                              Icon(Icons.cloud, size: 14, color: AppColors.primary),
+                                              SizedBox(width: 4),
+                                              Text('Weather', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            diProvider.weather != null ? '${diProvider.weather!.temperature.toStringAsFixed(1)}°C' : '—',
+                                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                                          ),
+                                          Text(
+                                            diProvider.weather?.weatherCondition ?? 'Checking...',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                // SACHET Alerts Pill
+                                Expanded(
+                                  child: InkWell(
+                                    onTap: () => Navigator.of(context).push(
+                                      MaterialPageRoute(builder: (_) => const DisasterIntelligenceHubScreen(initialTabIndex: 0)),
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.surfaceLight,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const Row(
+                                            children: [
+                                              Icon(Icons.campaign, size: 14, color: AppColors.warning),
+                                              SizedBox(width: 4),
+                                              Text('Alerts', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            '${diProvider.activeAlerts.length} Active',
+                                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                                          ),
+                                          Text(
+                                            diProvider.criticalAlertsCount > 0 ? '${diProvider.criticalAlertsCount} Critical' : 'Normal',
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: diProvider.criticalAlertsCount > 0 ? FontWeight.bold : FontWeight.normal,
+                                              color: diProvider.criticalAlertsCount > 0 ? AppColors.critical : AppColors.textSecondary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                // Shelters Pill
+                                Expanded(
+                                  child: InkWell(
+                                    onTap: () => Navigator.of(context).push(
+                                      MaterialPageRoute(builder: (_) => const DisasterIntelligenceHubScreen(initialTabIndex: 3)),
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.surfaceLight,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const Row(
+                                            children: [
+                                              Icon(Icons.night_shelter, size: 14, color: AppColors.success),
+                                              SizedBox(width: 4),
+                                              Text('Shelters', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            '${diProvider.totalAvailableCapacity}',
+                                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                                          ),
+                                          const Text(
+                                            'Available spots',
+                                            style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                onPressed: () => Navigator.of(context).pushNamed('/disaster-intelligence'),
+                                icon: const Icon(Icons.explore_outlined, size: 16),
+                                label: const Text('OPEN DISASTER INTELLIGENCE HUB', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                                style: OutlinedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 24),
                   // Alert timer if active
                   if (emergencyProvider.currentAlert != null &&
                       emergencyProvider.currentAlert!.isActive)

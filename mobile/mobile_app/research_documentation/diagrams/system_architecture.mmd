@@ -1,0 +1,86 @@
+```mermaid
+graph TD
+    subgraph ClientLayer ["Mobile Client Tier (Flutter 3.47 / Dart 3.8)"]
+        UI_Home["ResQ AI Home Screen<br/>(Floating SOS Dock & Hero Brand)"]
+        UI_Voice["Voice SOS Modal Sheet<br/>(Speech-to-Text & Transcribe)"]
+        UI_Report["Citizen Incident Form<br/>(Category, Severity, Coordinates)"]
+        UI_Tracking["Incident Tracking & Status<br/>(Real-time State Monitoring)"]
+        
+        subgraph ProvidersLayer ["State Management (Provider Architecture)"]
+            EP["EmergencyProvider<br/>(Speech capture, shake detection)"]
+            IRP["IncidentReportProvider<br/>(UUID generation, submission flow)"]
+            DIP["DisasterIntelligenceProvider<br/>(Hazard analytics & predictive intel)"]
+            RP["RealtimeProvider<br/>(WebSocket subscription & sync)"]
+        end
+        
+        subgraph LocalTier ["Local Persistence & Resilience Tier"]
+            HiveDB[("Hive Local Storage<br/>(offline_queue_v1 WAL)")]
+            SyncMgr["Sync Engine & Network Prober<br/>(20s periodic health heartbeat)"]
+        end
+    end
+
+    subgraph NetworkGate ["Transport & Security Boundary"]
+        REST["HTTPS REST API<br/>(Idempotency-Key, Client-UUID)"]
+        WSS["WSS Secure WebSocket<br/>(/api/ws duplex telemetry)"]
+    end
+
+    subgraph BackendTier ["Backend Service Tier (Node.js Express / SQLite)"]
+        Router["Express Core Router<br/>(/api/incidents, /api/alerts)"]
+        AuthMid["Security Middleware<br/>(Rate limiter, IP shield, Auth gate)"]
+        
+        subgraph OrchestrationEngine ["Emergency Dispatch & Routing Engine"]
+            Orch["NotificationOrchestrator<br/>(Multi-channel distribution)"]
+            IdemLedger[("Idempotency Ledger<br/>(sms_ledger.json & SQLite)")]
+            RouterLogic{"Triage & Routing Matrix"}
+        end
+        
+        subgraph ExternalAdapters ["Outbound Integration Adapters"]
+            SMS_Adapter["SmsProviderService<br/>(Fast2SMS / Twilio Gateway)"]
+            FCM_Adapter["Firebase Admin SDK<br/>(Cloud Messaging Push)"]
+            AI_Adapter["AI Inference Gateway<br/>(Gemini Flash & SIH NLP)"]
+        end
+    end
+
+    subgraph TargetEntities ["Incident Dispatch Targets"]
+        Fire["Fire & Rescue Command<br/>(AGY-FIRE-TIPTUR / +91-9019075061)"]
+        Medical["Medical Emergency Service<br/>(AGY-EMS-TIPTUR / +91-7975419194)"]
+        Civilian["Ordinary Civilian Responders<br/>(Perimeter awareness, safe zone)"]
+    end
+
+    %% Client Interactions
+    UI_Home --> UI_Voice
+    UI_Home --> UI_Report
+    UI_Voice --> EP
+    UI_Report --> IRP
+    UI_Tracking --> RP
+    
+    EP --> IRP
+    IRP --> HiveDB
+    HiveDB --> SyncMgr
+    SyncMgr --> REST
+    IRP --> REST
+    RP --> WSS
+
+    %% Transport to Backend
+    REST --> AuthMid
+    WSS --> Router
+    AuthMid --> Router
+    Router --> OrchestrationEngine
+    OrchestrationEngine --> IdemLedger
+    OrchestrationEngine --> RouterLogic
+
+    %% Routing outputs
+    RouterLogic -->|Fire Incident| SMS_Adapter
+    RouterLogic -->|Fire Incident| FCM_Adapter
+    RouterLogic -->|Medical Incident| SMS_Adapter
+    RouterLogic -->|Medical Incident| FCM_Adapter
+    RouterLogic -->|Civilian Alert| FCM_Adapter
+    
+    SMS_Adapter --> Fire
+    SMS_Adapter --> Medical
+    FCM_Adapter --> Fire
+    FCM_Adapter --> Medical
+    FCM_Adapter --> Civilian
+    
+    Router --> AI_Adapter
+```

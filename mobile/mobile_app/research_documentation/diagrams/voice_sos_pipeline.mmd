@@ -1,0 +1,48 @@
+```mermaid
+flowchart TD
+    Start([Citizen Activates Voice SOS]) --> CheckPerm{RECORD_AUDIO Permission?}
+    
+    CheckPerm -- No --> ReqPerm[Request Audio Permission]
+    ReqPerm -- Denied --> ShowErr[Display Permission Denied Toast]
+    ReqPerm -- Granted --> InitSTT[Initialize SpeechToText v7.0.0]
+    
+    CheckPerm -- Yes --> InitSTT
+    
+    InitSTT --> Listen[Live Acoustic Capture & Stream Transcription]
+    Listen --> Transcribe[Real-time Transcript Display in Modal Sheet]
+    
+    Transcribe --> CitizenEdit{Citizen Edits or Dispatches?}
+    CitizenEdit -- Edits Text --> UpdateTranscript[Update Local Text Buffer]
+    UpdateTranscript --> Dispatch[Tap: ANALYZE & DISPATCH VOICE SOS]
+    CitizenEdit -- Direct Dispatch --> Dispatch
+    
+    Dispatch --> NetCheck{Internet Available?}
+    
+    NetCheck -- Yes --> BackendAI[POST /api/ai/analyze/text<br/>Primary SIH / Gemini Model]
+    BackendAI --> AIParsing{AI Analysis Success?}
+    
+    AIParsing -- 200 OK --> Extracted[Extract: Category, Severity, Summary, Victims, Actionable Items]
+    AIParsing -- Failed / Timeout --> GeminiFallback[POST /api/alerts/analyze<br/>Secondary Gemini Flash Endpoint]
+    
+    GeminiFallback --> SecParsing{Secondary Success?}
+    SecParsing -- 200 OK --> Extracted
+    SecParsing -- Failed --> LocalHeuristic
+    
+    NetCheck -- No --> LocalHeuristic[Local Regex & Keyword Fallback Engine<br/>EmergencyProvider heuristics]
+    
+    LocalHeuristic --> RuleEval{Keyword Match?}
+    RuleEval -- "fire|burn|flame|smoke" --> SetFire[Category: FIRE_RESCUE<br/>Severity: CRITICAL]
+    RuleEval -- "hurt|blood|breath|unconscious|pain" --> SetMed[Category: MEDICAL<br/>Severity: CRITICAL]
+    RuleEval -- "flood|water|earthquake|storm" --> SetDisaster[Category: DISASTER<br/>Severity: HIGH]
+    RuleEval -- Unmatched --> SetGeneral[Category: GENERAL_EMERGENCY<br/>Severity: MEDIUM]
+    
+    SetFire --> AssemblePayload[Construct Incident Payload + GPS]
+    SetMed --> AssemblePayload
+    SetDisaster --> AssemblePayload
+    SetGeneral --> AssemblePayload
+    Extracted --> AssemblePayload
+    
+    AssemblePayload --> CreateUUID[Generate clientIncidentId rep_timestamp_random]
+    CreateUUID --> EnqueueWAL[Write-Ahead Log in Hive Box: offline_queue_v1]
+    EnqueueWAL --> TransmitStage[Initiate Dispatch Transmission Pipeline]
+```

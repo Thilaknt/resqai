@@ -58,27 +58,36 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const SizedBox(height: 40),
                   // User Role Card
                   _buildRoleCard(
-                    title: 'Emergency User',
-                    description: 'Send emergency alerts and request help',
-                    icon: Icons.warning,
+                    title: 'Citizen (Public)',
+                    description: 'One-tap SOS, incident reporting & emergency warnings',
+                    icon: Icons.person,
                     selected: _selectedRole == 'user',
                     onTap: () => setState(() => _selectedRole = 'user'),
                   ),
                   const SizedBox(height: 16),
-                  // Volunteer Role Card
+                  // Fire & Rescue Official Role Card
                   _buildRoleCard(
-                    title: 'Volunteer Responder',
-                    description: 'Help respond to nearby emergencies',
-                    icon: Icons.favorite,
-                    selected: _selectedRole == 'volunteer',
-                    onTap: () => setState(() => _selectedRole = 'volunteer'),
+                    title: 'Fire & Rescue (Official)',
+                    description: 'Official emergency service: Fire suppression, search & rescue',
+                    icon: Icons.local_fire_department,
+                    selected: _selectedRole == 'fire_rescue' || _selectedRole == 'agency',
+                    onTap: () => setState(() => _selectedRole = 'fire_rescue'),
                   ),
                   const SizedBox(height: 16),
-                  // Professional Responder Role Card
+                  // Medical Emergency Service Official Role Card
                   _buildRoleCard(
-                    title: 'Professional Responder',
-                    description: 'Official emergency responder (EMT, Police)',
-                    icon: Icons.security,
+                    title: 'Medical Emergency Service (Official)',
+                    description: 'Official emergency service: EMS, ambulance, trauma care',
+                    icon: Icons.medical_services,
+                    selected: _selectedRole == 'medical',
+                    onTap: () => setState(() => _selectedRole = 'medical'),
+                  ),
+                  const SizedBox(height: 16),
+                  // Citizen Community Responder Role Card
+                  _buildRoleCard(
+                    title: 'Citizen Responder',
+                    description: 'Ordinary nearby person providing voluntary safe assistance',
+                    icon: Icons.person_pin_circle,
                     selected: _selectedRole == 'responder',
                     onTap: () => setState(() => _selectedRole = 'responder'),
                   ),
@@ -91,9 +100,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             await authProvider.updateUserRole(_selectedRole!);
                             if (mounted) {
                               if (_selectedRole == 'user') {
-                                Navigator.of(context).pushReplacementNamed('/dashboard');
+                                Navigator.of(context).pushReplacementNamed('/home');
+                              } else if (_selectedRole == 'fire_rescue' || _selectedRole == 'medical' || _selectedRole == 'agency') {
+                                Navigator.of(context).pushReplacementNamed('/emergency-services');
                               } else {
-                                Navigator.of(context).pushReplacementNamed('/nearby-alerts');
+                                Navigator.of(context).pushReplacementNamed('/responder-operations');
                               }
                             }
                           }
@@ -132,11 +143,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     onPressed: () async {
                       await authProvider.logout();
                       if (mounted) {
-                        Navigator.of(context).pushReplacementNamed('/auth');
+                        Navigator.of(context).pushReplacementNamed('/home');
                       }
                     },
                     child: const Text(
-                      'Back to Login',
+                      'Back to Home',
                       style: TextStyle(color: Colors.grey),
                     ),
                   ),

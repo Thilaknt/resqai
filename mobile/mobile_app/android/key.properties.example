@@ -1,0 +1,15 @@
+# ==============================================================================
+# RESQ AI - ANDROID RELEASE SIGNING CONFIGURATION TEMPLATE
+# ==============================================================================
+# Instructions:
+# 1. Generate a production keystore (if not already existing):
+#    keytool -genkey -v -keystore resq-release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias resq_release
+# 2. Copy this file to 'key.properties' in mobile/mobile_app/android/
+# 3. Fill in the values below.
+# 4. NEVER commit 'key.properties' or '*.jks' files to Git/version control.
+# ==============================================================================
+
+keyAlias=resq_release
+keyPassword=YOUR_SECURE_KEY_PASSWORD
+storeFile=C:/path/to/secure/resq-release-key.jks
+storePassword=YOUR_SECURE_STORE_PASSWORD

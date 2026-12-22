@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 680" width="100%" height="100%">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .lifeline { stroke: #475569; stroke-width: 1.5; stroke-dasharray: 4 4; }
+      .header-box { fill: #1e293b; stroke: #38bdf8; stroke-width: 2; rx: 6; }
+      .header-box-official { fill: #1e293b; stroke: #ef4444; stroke-width: 2; rx: 6; }
+      .header-box-civilian { fill: #1e293b; stroke: #10b981; stroke-width: 2; rx: 6; }
+      .text-head { font-family: system-ui, sans-serif; font-size: 13px; font-weight: bold; fill: #f8fafc; text-anchor: middle; }
+      .text-subhead { font-family: system-ui, sans-serif; font-size: 10px; fill: #94a3b8; text-anchor: middle; }
+      .msg-line { stroke: #38bdf8; stroke-width: 1.5; fill: none; marker-end: url(#arrow-cyan); }
+      .msg-line-red { stroke: #ef4444; stroke-width: 1.5; fill: none; marker-end: url(#arrow-red); }
+      .msg-line-green { stroke: #10b981; stroke-width: 1.5; fill: none; marker-end: url(#arrow-green); }
+      .msg-text { font-family: system-ui, sans-serif; font-size: 11px; fill: #f1f5f9; }
+      .note-box { fill: #334155; stroke: #64748b; stroke-width: 1; rx: 4; }
+      .note-text { font-family: system-ui, sans-serif; font-size: 10px; fill: #cbd5e1; }
+    </style>
+    <marker id="arrow-cyan" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto">
+      <polygon points="0 0, 6 2, 0 4" fill="#38bdf8" />
+    </marker>
+    <marker id="arrow-red" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto">
+      <polygon points="0 0, 6 2, 0 4" fill="#ef4444" />
+    </marker>
+    <marker id="arrow-green" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto">
+      <polygon points="0 0, 6 2, 0 4" fill="#10b981" />
+    </marker>
+  </defs>
+
+  <rect width="1050" height="680" class="bg" />
+
+  <!-- TITLE -->
+  <text x="525" y="30" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="bold" fill="#f8fafc">ResQ AI: End-to-End Emergency Lifecycle &amp; Routing Protocol</text>
+  <text x="525" y="48" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#94a3b8">Sequence Diagram showing Client Ingestion, Local WAL, Idempotent Dispatch, and Role Distribution</text>
+
+  <!-- COLUMNS -->
+  <!-- 1. Citizen -->
+  <rect x="30" y="65" width="110" height="45" class="header-box" />
+  <text x="85" y="85" class="text-head">Citizen User</text>
+  <text x="85" y="100" class="text-subhead">(Mobile App)</text>
+  <line x1="85" y1="110" x2="85" y2="650" class="lifeline" />
+
+  <!-- 2. Mobile Logic -->
+  <rect x="175" y="65" width="130" height="45" class="header-box" />
+  <text x="240" y="85" class="text-head">Mobile Logic / UI</text>
+  <text x="240" y="100" class="text-subhead">Providers &amp; Sensors</text>
+  <line x1="240" y1="110" x2="240" y2="650" class="lifeline" />
+
+  <!-- 3. Hive WAL -->
+  <rect x="340" y="65" width="120" height="45" class="header-box" />
+  <text x="400" y="85" class="text-head">Hive WAL Box</text>
+  <text x="400" y="100" class="text-subhead">offline_queue_v1</text>
+  <line x1="400" y1="110" x2="400" y2="650" class="lifeline" />
+
+  <!-- 4. Backend -->
+  <rect x="495" y="65" width="140" height="45" class="header-box" />
+  <text x="565" y="85" class="text-head">Backend Server</text>
+  <text x="565" y="100" class="text-subhead">Express &amp; Ledger</text>
+  <line x1="565" y1="110" x2="565" y2="650" class="lifeline" />
+
+  <!-- 5. Gateway -->
+  <rect x="670" y="65" width="120" height="45" class="header-box" />
+  <text x="730" y="85" class="text-head">SMS / FCM Gate</text>
+  <text x="730" y="100" class="text-subhead">Fast2SMS / Twilio</text>
+  <line x1="730" y1="110" x2="730" y2="650" class="lifeline" />
+
+  <!-- 6. Official Command -->
+  <rect x="815" y="65" width="105" height="45" class="header-box-official" />
+  <text x="867" y="85" class="text-head" fill="#ef4444">Fire / EMS</text>
+  <text x="867" y="100" class="text-subhead">Official Agency</text>
+  <line x1="867" y1="110" x2="867" y2="650" class="lifeline" />
+
+  <!-- 7. Ordinary Responder -->
+  <rect x="935" y="65" width="100" height="45" class="header-box-civilian" />
+  <text x="985" y="85" class="text-head" fill="#10b981">Responders</text>
+  <text x="985" y="100" class="text-subhead">Civilian Mesh</text>
+  <line x1="985" y1="110" x2="985" y2="650" class="lifeline" />
+
+  <!-- INTERACTIONS -->
+  <!-- 1. Trigger -->
+  <path d="M 85 135 L 240 135" class="msg-line" />
+  <text x="95" y="130" class="msg-text">1. Trigger SOS (Voice / 1-Tap / Manual Form)</text>
+
+  <!-- 2. Local UUID & GPS -->
+  <path d="M 240 160 L 400 160" class="msg-line" />
+  <text x="245" y="155" class="msg-text">2. Gen clientIncidentId (rep_ts_rnd) + GPS coords -> Persist in WAL (PENDING)</text>
+
+  <!-- 3. Network Attempt -->
+  <path d="M 240 195 L 565 195" class="msg-line" />
+  <text x="250" y="190" class="msg-text">3. POST /api/incidents (Idempotency-Key: rep_ts_rnd)</text>
+
+  <!-- Branch: SUCCESS -->
+  <rect x="230" y="215" width="350" height="45" class="note-box" />
+  <text x="240" y="232" class="note-text" font-weight="bold" fill="#38bdf8">SCENARIO A: Online Connection Available (Wi-Fi or Mobile Data)</text>
+  <text x="240" y="248" class="note-text">Backend checks idempotency ledger, registers incident, returns HTTP 201 Created.</text>
+
+  <path d="M 565 275 L 240 275" class="msg-line" />
+  <text x="250" y="270" class="msg-text">4. HTTP 201 Created (Server ID + Status: TRANSMITTED)</text>
+
+  <path d="M 240 300 L 400 300" class="msg-line" />
+  <text x="245" y="295" class="msg-text">5. Update WAL Box: status = TRANSMITTED</text>
+
+  <path d="M 240 325 L 85 325" class="msg-line" />
+  <text x="95" y="320" class="msg-text">6. UI displays: "INCIDENT TRANSMITTED &amp; ACKNOWLEDGED"</text>
+
+  <!-- Dispatch fan-out -->
+  <path d="M 565 355 L 730 355" class="msg-line" />
+  <text x="575" y="350" class="msg-text">7. Ingest Incident -> Notification Orchestrator</text>
+
+  <!-- Official Route -->
+  <path d="M 730 385 L 867 385" class="msg-line-red" />
+  <text x="735" y="380" class="msg-text" fill="#ef4444">8. High-Priority SMS (+91-9019075061 / +91-7975419194) &amp; FCM Push</text>
+
+  <!-- Civilian Route -->
+  <path d="M 730 415 L 985 415" class="msg-line-green" />
+  <text x="735" y="410" class="msg-text" fill="#10b981">9. FCM Community Advisory Push (Perimeter assistance only; NO Hazard Entry)</text>
+
+  <!-- Branch: OFFLINE -->
+  <rect x="50" y="450" width="710" height="40" class="note-box" />
+  <text x="60" y="465" class="note-text" font-weight="bold" fill="#f59e0b">SCENARIO B: Network Failure / No Signal (Zero Connectivity Fallback)</text>
+  <text x="60" y="480" class="note-text">POST fails with SocketException / timeout. ZERO direct device SMS permissions used.</text>
+
+  <path d="M 240 510 L 85 510" class="msg-line" />
+  <text x="95" y="505" class="msg-text">10. Retain in WAL as PENDING -> UI shows "QUEUED LOCALLY - SYNC PENDING"</text>
+
+  <path d="M 240 550 L 565 550" class="msg-line" stroke-dasharray="3 3" />
+  <text x="245" y="545" class="msg-text">11. RealtimeService 20-second background probe: GET /health</text>
+
+  <rect x="230" y="565" width="400" height="25" class="note-box" />
+  <text x="240" y="581" class="note-text" fill="#10b981">Network Restored (Probe succeeds with 200 OK)</text>
+
+  <path d="M 240 610 L 565 610" class="msg-line" />
+  <text x="245" y="605" class="msg-text">12. syncOfflineQueue(): Replays queued report with Idempotency-Key</text>
+
+  <path d="M 565 635 L 240 635" class="msg-line" />
+  <text x="245" y="630" class="msg-text">13. Deduplicated Ingestion -> WAL pruned -> Citizen notified</text>
+</svg>

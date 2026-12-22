@@ -2,6 +2,7 @@
 /// Professional Material 3 theme with semantic colors and accessibility
 
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'tokens/colors.dart';
 import 'tokens/typography.dart';
 import 'tokens/spacing.dart';
@@ -69,6 +70,7 @@ class AppTheme {
       // ========== BUTTON STYLES ==========
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
+          splashFactory: InkSparkle.splashFactory,
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.textInverse,
           disabledBackgroundColor: AppColors.disabled,
@@ -194,7 +196,7 @@ class AppTheme {
         hintStyle: AppTypography.body.copyWith(
           color: AppColors.textTertiary,
         ),
-        labelStyle: AppTypography.bodyMedium.copyWith(
+        labelStyle: AppTypography.body.copyWith(
           color: AppColors.textSecondary,
         ),
         errorStyle: AppTypography.caption.copyWith(
@@ -217,7 +219,7 @@ class AppTheme {
           horizontal: AppSpacing.md,
           vertical: AppSpacing.sm,
         ),
-        labelStyle: AppTypography.bodyMedium,
+        labelStyle: AppTypography.body,
         backgroundColor: AppColors.surfaceMuted,
         selectedColor: AppColors.primary,
         side: const BorderSide(color: AppColors.borderLight),
@@ -234,7 +236,7 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         ),
-        titleTextStyle: AppTypography.headlineMedium,
+        titleTextStyle: AppTypography.sectionTitle,
         contentTextStyle: AppTypography.body,
       ),
 
@@ -318,13 +320,134 @@ class AppTheme {
       // ========== PAGE TRANSITIONS ==========
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
           TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
         },
       ),
     );
   }
 
-  // ========== DARK THEME (Future) ==========
-  // static ThemeData get darkTheme { ... }
+  // ========== DARK THEME ==========
+  static ThemeData get darkTheme {
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+
+      colorScheme: const ColorScheme(
+        brightness: Brightness.dark,
+        primary: AppColors.blue500,
+        onPrimary: AppColors.textPrimary,
+        primaryContainer: AppColors.primaryDark,
+        onPrimaryContainer: AppColors.blue100,
+        secondary: AppColors.info,
+        onSecondary: AppColors.white,
+        secondaryContainer: AppColors.infoDark,
+        onSecondaryContainer: AppColors.infoLight,
+        tertiary: AppColors.warning,
+        onTertiary: AppColors.gray950,
+        tertiaryContainer: AppColors.warningDark,
+        onTertiaryContainer: AppColors.warningLight,
+        error: AppColors.error,
+        onError: AppColors.white,
+        errorContainer: AppColors.errorDark,
+        onErrorContainer: AppColors.errorLight,
+        surface: AppColors.darkBackground,
+        onSurface: AppColors.darkTextPrimary,
+        onSurfaceVariant: AppColors.darkTextSecondary,
+        outline: AppColors.darkBorder,
+        outlineVariant: AppColors.darkBorderLight,
+        scrim: AppColors.scrim,
+        inverseSurface: AppColors.gray100,
+        inversePrimary: AppColors.blue700,
+      ),
+
+      scaffoldBackgroundColor: AppColors.darkBackground,
+      textTheme: AppTypography.textTheme.apply(
+        bodyColor: AppColors.darkTextPrimary,
+        displayColor: AppColors.darkTextPrimary,
+      ),
+
+      appBarTheme: AppBarTheme(
+        elevation: 0,
+        centerTitle: false,
+        backgroundColor: AppColors.darkBackground,
+        foregroundColor: AppColors.darkTextPrimary,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 1,
+        titleTextStyle: AppTypography.textTheme.headlineLarge?.copyWith(color: AppColors.darkTextPrimary),
+        toolbarHeight: 56,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.only(
+            bottomLeft: Radius.circular(AppSpacing.radiusMd),
+            bottomRight: Radius.circular(AppSpacing.radiusMd),
+          ),
+        ),
+      ),
+
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          splashFactory: InkSparkle.splashFactory,
+          backgroundColor: AppColors.blue600,
+          foregroundColor: AppColors.white,
+          disabledBackgroundColor: AppColors.gray700,
+          disabledForegroundColor: AppColors.gray400,
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+          minimumSize: const Size(0, AppSpacing.buttonHeightMd),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
+          elevation: 2,
+          textStyle: AppTypography.buttonText,
+        ),
+      ),
+
+      cardTheme: CardThemeData(
+        color: AppColors.darkSurface,
+        elevation: 4,
+        shadowColor: Colors.black.withOpacity(0.3),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          side: const BorderSide(color: AppColors.darkBorder),
+        ),
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+      ),
+
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.darkSurfaceLight,
+        contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.inputPaddingH, vertical: AppSpacing.inputPaddingV),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd), borderSide: const BorderSide(color: AppColors.darkBorder)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd), borderSide: const BorderSide(color: AppColors.darkBorderLight)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd), borderSide: const BorderSide(color: AppColors.blue500, width: 2)),
+        errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd), borderSide: const BorderSide(color: AppColors.error)),
+        focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd), borderSide: const BorderSide(color: AppColors.error, width: 2)),
+        hintStyle: AppTypography.body.copyWith(color: AppColors.darkTextSecondary),
+        labelStyle: AppTypography.body.copyWith(color: AppColors.darkTextPrimary),
+      ),
+
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.darkSurface,
+        elevation: 24,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
+        titleTextStyle: AppTypography.sectionTitle.copyWith(color: AppColors.darkTextPrimary),
+        contentTextStyle: AppTypography.body.copyWith(color: AppColors.darkTextSecondary),
+      ),
+
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: AppColors.darkSurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusLg))),
+        elevation: 24,
+      ),
+
+      dividerTheme: const DividerThemeData(color: AppColors.darkBorder, thickness: 1, space: AppSpacing.lg),
+
+      iconTheme: const IconThemeData(color: AppColors.darkTextPrimary, size: AppSpacing.iconMd),
+
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
+    );
+  }
 }

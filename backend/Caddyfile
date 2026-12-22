@@ -1,0 +1,47 @@
+# ==============================================================================
+# ResQ AI - Caddy Reverse Proxy Configuration (Automatic HTTPS via Let's Encrypt)
+# ==============================================================================
+# When deploying to a server with a public domain, set PUBLIC_DOMAIN in .env:
+# e.g., PUBLIC_DOMAIN=api.resq-emergency.org
+
+{$DOMAIN:localhost} {
+    # Security Headers
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        X-XSS-Protection "1; mode=block"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+
+    # Compress responses (gzip / zstd)
+    encode gzip zstd
+
+    # Health check bypass
+    handle /health {
+        reverse_proxy backend:3000
+    }
+
+    # Route all API traffic to Primary Express Backend & Notification Orchestrator
+    handle /api/* {
+        reverse_proxy backend:3000 {
+            header_up Host {host}
+            header_up X-Real-IP {remote_host}
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # Default fallback to backend
+    handle {
+        reverse_proxy backend:3000
+    }
+
+    # Logging
+    log {
+        output stdout
+        format console
+        level INFO
+    }
+}
+

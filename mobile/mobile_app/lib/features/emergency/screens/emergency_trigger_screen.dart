@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../providers/emergency_provider.dart';
+import '../../../providers/auth_provider.dart';
+import '../../../providers/dashboard_provider.dart';
+import '../../home/theme/home_light_theme.dart';
 import '../widgets/emergency_button.dart';
 import '../widgets/voice_listener.dart';
+
 class EmergencyTriggerScreen extends StatefulWidget {
   const EmergencyTriggerScreen({Key? key}) : super(key: key);
 
@@ -18,12 +22,10 @@ class _EmergencyTriggerScreenState extends State<EmergencyTriggerScreen> with Si
   @override
   void initState() {
     super.initState();
-    // Initialize speech services when screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<EmergencyProvider>().initializeSpeech();
     });
 
-    // Setup pulsing animation for the emergency button when triggered
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
@@ -44,15 +46,20 @@ class _EmergencyTriggerScreenState extends State<EmergencyTriggerScreen> with Si
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor, // Deep dark theme background
+      backgroundColor: HomeLightTheme.pageBackground,
       appBar: AppBar(
         title: const Text(
-          'Emergency Alert', 
-          style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w600, letterSpacing: 1.2),
+          'Emergency SOS Dispatch', 
+          style: TextStyle(
+            color: HomeLightTheme.textPrimary,
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+          ),
         ),
-        backgroundColor: Colors.transparent,
+        backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
+        iconTheme: const IconThemeData(color: HomeLightTheme.textPrimary),
       ),
       body: Consumer<EmergencyProvider>(
         builder: (context, provider, child) {
@@ -63,7 +70,7 @@ class _EmergencyTriggerScreenState extends State<EmergencyTriggerScreen> with Si
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
                   
                   // Voice Trigger Status Banner
                   VoiceListener(isListening: provider.isListening),
@@ -77,7 +84,7 @@ class _EmergencyTriggerScreenState extends State<EmergencyTriggerScreen> with Si
                       child: Text(
                         'Heard: "${provider.recognizedText}"',
                         style: const TextStyle(
-                          color: Colors.black54,
+                          color: HomeLightTheme.textSecondary,
                           fontStyle: FontStyle.italic,
                           fontSize: 14,
                         ),
@@ -85,70 +92,132 @@ class _EmergencyTriggerScreenState extends State<EmergencyTriggerScreen> with Si
                       ),
                     ),
 
-                  const SizedBox(height: 50),
+                  const SizedBox(height: 36),
                   
                   // The Large Red Emergency Button
                   EmergencyButton(
-                    onTap: () {
-                      provider.triggerEmergency(
+                    onTap: () async {
+                      final auth = context.read<AuthProvider>();
+                      final dashboard = context.read<DashboardProvider>();
+                      final uid = auth.currentUser?.id ?? 'citizen_user';
+                      await provider.triggerEmergency(
                         source: 'manual_button', 
                         message: _messageController.text,
-                        userId: 'current_user_id', // Note: Needs valid user ID in real usage, handled in provider gracefully.
+                        userId: uid,
+                        latitude: dashboard.userLatitude != 0.0 ? dashboard.userLatitude : null,
+                        longitude: dashboard.userLongitude != 0.0 ? dashboard.userLongitude : null,
                       );
+                      if (context.mounted && provider.isAlertActive) {
+                        Navigator.pushNamed(context, '/alert-status');
+                      }
                     },
                     isAlertActive: provider.isAlertActive,
                     pulseAnimation: _pulseAnimation,
                   ),
 
-                  const SizedBox(height: 60),
+                  if (provider.isAlertActive) ...[
+                    const SizedBox(height: 24),
+                    Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: HomeLightTheme.emergencyRedLight,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: HomeLightTheme.emergencyRedBorder),
+                      ),
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        children: [
+                          const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.warning_amber_rounded, color: HomeLightTheme.emergencyRed, size: 20),
+                              SizedBox(width: 8),
+                              Text(
+                                'ACTIVE ALERT BROADCASTING',
+                                style: TextStyle(
+                                  color: HomeLightTheme.emergencyRed,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: HomeLightTheme.emergencyRed,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                            ),
+                            onPressed: () => Navigator.pushNamed(context, '/alert-status'),
+                            icon: const Icon(Icons.track_changes, size: 18),
+                            label: const Text('View Live Dispatch Status', style: TextStyle(fontWeight: FontWeight.bold)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: 40),
 
                   // Optional Text input for manual context
                   TextField(
                     controller: _messageController,
                     onChanged: provider.updateManualMessage,
-                    style: const TextStyle(color: Colors.black87),
+                    style: const TextStyle(color: HomeLightTheme.textPrimary),
                     decoration: InputDecoration(
-                      hintText: 'Enter emergency context (optional)',
-                      hintStyle: const TextStyle(color: Colors.black38),
+                      hintText: 'Enter emergency context or description (optional)',
+                      hintStyle: const TextStyle(color: HomeLightTheme.textMuted),
                       filled: true,
-                      fillColor: const Color(0xFF1E1E1E),
+                      fillColor: Colors.white,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide.none,
+                        borderSide: const BorderSide(color: HomeLightTheme.borderLight),
                       ),
-                      prefixIcon: const Icon(Icons.edit_note_rounded, color: Colors.black54),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(color: HomeLightTheme.borderLight),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(color: HomeLightTheme.emergencyRed, width: 1.5),
+                      ),
+                      prefixIcon: const Icon(Icons.edit_note_rounded, color: HomeLightTheme.textSecondary),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
                     ),
                     maxLines: 2,
                   ),
 
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 24),
                   
                   // Toggle Voice Monitoring Button
                   SizedBox(
                     width: double.infinity,
-                    height: 56,
+                    height: 52,
                     child: OutlinedButton.icon(
                       onPressed: () => provider.toggleListening(),
                       icon: Icon(
                         provider.isListening ? Icons.mic_off : Icons.mic, 
-                        color: provider.isListening ? Colors.redAccent : Colors.black87,
+                        color: provider.isListening ? HomeLightTheme.emergencyRed : HomeLightTheme.textPrimary,
                       ),
                       label: Text(
-                        provider.isListening ? 'Stop Voice Trigger' : 'Start Voice Trigger',
+                        provider.isListening ? 'Stop Voice Trigger' : 'Start Voice SOS Detection',
                         style: TextStyle(
-                           color: provider.isListening ? Colors.redAccent : Colors.black87,
-                           fontSize: 16,
+                           color: provider.isListening ? HomeLightTheme.emergencyRed : HomeLightTheme.textPrimary,
+                           fontSize: 15,
                            fontWeight: FontWeight.w600,
                         ),
                       ),
                       style: OutlinedButton.styleFrom(
+                        backgroundColor: Colors.white,
                         side: BorderSide(
-                          color: provider.isListening ? Colors.redAccent.withOpacity(0.5) : Colors.black26,
+                          color: provider.isListening ? HomeLightTheme.emergencyRed : HomeLightTheme.borderLight,
                           width: 1.5,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(14),
                         ),
                       ),
                     ),

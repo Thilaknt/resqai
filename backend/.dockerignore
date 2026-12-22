@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.production.example
+node_modules/
+data/*.json
+*.db
+config/serviceAccountKey.json
+functions/
+test_*.js
+audit_*.js
+*.py
+*.ps1
+

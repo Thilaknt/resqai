@@ -284,10 +284,7 @@ class _AuthScreenState extends State<AuthScreen>
                                 onPressed: () {
                                   setState(() {
                                     _isSignUpMode = !_isSignUpMode;
-                                    // Clear error via provider if available, original logic preserved
-                                    if (authProvider.clearError != null) {
-                                      authProvider.clearError();
-                                    }
+                                    authProvider.clearError();
                                   });
                                 },
                                 style: TextButton.styleFrom(
@@ -373,6 +370,21 @@ class _AuthScreenState extends State<AuthScreen>
                                                 );
                                           }
                                         },
+                              ),
+                              const SizedBox(height: 16),
+                              // Frictionless Anonymous Emergency Intake Shortcut
+                              OutlinedButton.icon(
+                                onPressed: () => Navigator.of(context).pushNamed('/incident-report'),
+                                icon: const Icon(Icons.emergency_share, color: Colors.redAccent),
+                                label: const Text(
+                                  'Report Emergency Anonymously (No Login)',
+                                  style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  side: const BorderSide(color: Colors.redAccent, width: 1.5),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                ),
                               ),
                               const SizedBox(height: 8),
                             ],

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../providers/auth_provider.dart';
+import '../../home/theme/home_light_theme.dart';
+import '../widgets/resq_logo_widget.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({Key? key}) : super(key: key);
@@ -10,101 +12,119 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
-  late AnimationController _fadeController;
+  late AnimationController _revealController;
   late Animation<double> _fadeAnimation;
+  late Animation<double> _scaleAnimation;
 
   @override
   void initState() {
     super.initState();
     
-    _fadeController = AnimationController(
+    // Restrained 650ms animation that never delays emergency access
+    _revealController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1500),
+      duration: const Duration(milliseconds: 650),
     );
 
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _fadeController, curve: Curves.easeInCubic),
+    _fadeAnimation = CurvedAnimation(
+      parent: _revealController,
+      curve: Curves.easeOutCubic,
     );
 
-    _fadeController.forward();
+    _scaleAnimation = Tween<double>(begin: 0.92, end: 1.0).animate(
+      CurvedAnimation(parent: _revealController, curve: Curves.easeOutCubic),
+    );
+
+    _revealController.forward();
     _initializeApp();
   }
 
   Future<void> _initializeApp() async {
-    // Wait for the animation to fully complete before navigating
-    await Future.delayed(const Duration(milliseconds: 2000));
-
-    if (!mounted) return;
-
+    // Purposeful startup: initialize auth while animation plays smoothly
     final authProvider = context.read<AuthProvider>();
-    await authProvider.initializeAuth();
+    
+    // Concurrently wait for auth initialization and minimum smooth frame display
+    await Future.wait([
+      authProvider.initializeAuth(),
+      Future.delayed(const Duration(milliseconds: 750)),
+    ]);
 
     if (!mounted) return;
 
-    // Route to the new About screen instead of evaluating auth here
-    Navigator.of(context).pushReplacementNamed('/about');
+    // Smooth transition to authoritative role screen
+    Navigator.of(context).pushReplacementNamed(authProvider.homeRouteForCurrentRole);
   }
 
   @override
   void dispose() {
-    _fadeController.dispose();
+    _revealController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final disableAnimations = MediaQuery.of(context).disableAnimations;
+    if (disableAnimations && !_revealController.isCompleted) {
+      _revealController.value = 1.0;
+    }
+
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: Center(
-        child: FadeTransition(
-          opacity: _fadeAnimation,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 100,
-                height: 100,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.redAccent.withOpacity(0.2),
+      backgroundColor: HomeLightTheme.porcelain,
+      body: SafeArea(
+        child: Center(
+          child: AnimatedBuilder(
+            animation: _revealController,
+            builder: (context, child) {
+              return Opacity(
+                opacity: _fadeAnimation.value,
+                child: Transform.scale(
+                  scale: _scaleAnimation.value,
+                  child: child,
                 ),
-                child: const Icon(
-                  Icons.emergency,
-                  size: 60,
-                  color: Colors.redAccent,
-                ),
-              ),
-              const SizedBox(height: 24),
-              const Text(
-                'Rapid Response',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Emergency Alert System',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey,
-                  letterSpacing: 0.8,
-                ),
-              ),
-              const SizedBox(height: 40),
-              SizedBox(
-                width: 40,
-                height: 40,
-                child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    Colors.redAccent.withOpacity(0.7),
+              );
+            },
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // ResQ AI High-Definition Insignia
+                const ResqLogoWidget(size: 104),
+                const SizedBox(height: 24),
+
+                // Authoritative Typography
+                const Text(
+                  'ResQ AI',
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.1,
+                    color: HomeLightTheme.navyBlue,
                   ),
-                  strokeWidth: 3,
                 ),
-              ),
-            ],
+                const SizedBox(height: 6),
+                Text(
+                  'Predictive Crisis & Emergency Response',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.6,
+                    color: HomeLightTheme.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 48),
+
+                // Subtle Porcelain Ambient Progress Indicator
+                SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.0,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      HomeLightTheme.navyBlue.withValues(alpha: 0.6),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

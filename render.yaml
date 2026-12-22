@@ -1,0 +1,51 @@
+# ==============================================================================
+# ResQ AI Unified Express Backend — Render Blueprint
+# Single-instance Docker Web Service + Persistent Disk for JSON ledgers.
+# NOTE: Persistent Disks on Render require a paid plan (e.g. starter) because
+# free-tier instances use ephemeral disks that wipe /app/data on restart.
+# ==============================================================================
+services:
+  - type: web
+    name: resq-ai-backend
+    runtime: docker
+    dockerfilePath: backend/Dockerfile
+    dockerContext: backend
+    plan: starter
+    numInstances: 1
+    healthCheckPath: /health
+    disk:
+      name: resq-json-ledger-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 3000
+      - key: DATA_DIR
+        value: /app/data
+      - key: AUTHORIZED_TEST_RESPONDER_PHONE
+        value: "+917760589665"
+      - key: EMERGENCY_SMS_GATEWAY
+        value: "+917760589665"
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: BACKEND_API_KEY
+        sync: false
+      - key: FAST2SMS_API_KEY
+        sync: false
+      - key: ADMIN_DEMO_PASSWORD
+        sync: false
+      - key: SERVICE_DEMO_PASSWORD
+        sync: false
+      - key: RESPONDER_DEMO_PASSWORD
+        sync: false
+

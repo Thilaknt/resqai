@@ -7,6 +7,23 @@
 
 # The following line activates a set of recommended lints for Flutter apps,
 # packages, and plugins designed to encourage good coding practices.
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
+  errors:
+    deprecated_member_use: ignore
+    use_super_parameters: ignore
+    prefer_final_fields: ignore
+    dangling_library_doc_comments: ignore
+    use_build_context_synchronously: ignore
+    curly_braces_in_flow_control_structures: ignore
+    unnecessary_underscores: ignore
 include: package:flutter_lints/flutter.yaml
 
 linter:

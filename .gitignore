@@ -31,3 +31,21 @@ yarn-error.log*
 # IDE-specific files
 .idea/
 .vscode/
+
+# --- RUNTIME DATABASES, BUILD BINARIES, LOGS & DEV SCREENSHOTS ---
+*.db
+*.sqlite
+*.sqlite3
+*.apk
+*.aab
+/mobile/mobile_app/build_artifacts/
+/mobile/mobile_app/.firebase/
+/mobile/mobile_app/android/.gradle/
+hs_err_pid*.log
+replay_pid*.log
+*.log
+/backend/data/*.json
+/mobile/mobile_app/emulator_*.png
+/mobile/mobile_app/flutter_screenshot*.png
+/package.json
+/package-lock.json

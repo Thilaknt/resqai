@@ -5,7 +5,9 @@ class UserModel {
   final String name;
   final String email;
   final String? phoneNumber;
-  final String role; // 'user', 'volunteer', 'responder'
+  final String role; // 'user', 'responder', 'fire_rescue', 'medical', 'admin'
+  final String? agencyId;
+  final String? responderId;
   final double latitude;
   final double longitude;
   final bool isActive;
@@ -20,6 +22,8 @@ class UserModel {
     required this.email,
     this.phoneNumber,
     required this.role,
+    this.agencyId,
+    this.responderId,
     this.latitude = 0.0,
     this.longitude = 0.0,
     this.isActive = true,
@@ -40,6 +44,8 @@ class UserModel {
       'email': email,
       'phoneNumber': phoneNumber,
       'role': role,
+      'agencyId': agencyId,
+      'responderId': responderId,
       'latitude': latitude,
       'longitude': longitude,
       'isActive': isActive,
@@ -55,8 +61,10 @@ class UserModel {
       id: docId,
       name: map['name'] ?? '',
       email: map['email'] ?? '',
-      phoneNumber: map['phoneNumber'],
+      phoneNumber: map['phoneNumber'] ?? map['phone'],
       role: map['role'] ?? 'user',
+      agencyId: map['agencyId'] ?? map['agency_id'],
+      responderId: map['responderId'] ?? map['responder_id'],
       latitude: (map['latitude'] ?? 0).toDouble(),
       longitude: (map['longitude'] ?? 0).toDouble(),
       isActive: map['isActive'] ?? true,
@@ -77,6 +85,8 @@ class UserModel {
     String? email,
     String? phoneNumber,
     String? role,
+    String? agencyId,
+    String? responderId,
     double? latitude,
     double? longitude,
     bool? isActive,
@@ -91,6 +101,8 @@ class UserModel {
       email: email ?? this.email,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       role: role ?? this.role,
+      agencyId: agencyId ?? this.agencyId,
+      responderId: responderId ?? this.responderId,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
       isActive: isActive ?? this.isActive,

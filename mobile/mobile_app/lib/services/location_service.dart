@@ -2,6 +2,53 @@ import 'package:geolocator/geolocator.dart';
 import 'package:flutter/material.dart';
 import 'map_service.dart';
 
+/// Structured location capture result distinguishing live GPS from stale or unavailable locations
+class LocationSnapshot {
+  final double? latitude;
+  final double? longitude;
+  final double? accuracy;
+  final DateTime? timestamp;
+  final bool isStale;
+  final bool isAvailable;
+
+  const LocationSnapshot({
+    this.latitude,
+    this.longitude,
+    this.accuracy,
+    this.timestamp,
+    this.isStale = false,
+    this.isAvailable = true,
+  });
+
+  const LocationSnapshot.unavailable()
+      : latitude = null,
+        longitude = null,
+        accuracy = null,
+        timestamp = null,
+        isStale = false,
+        isAvailable = false;
+
+  bool get isLiveGps =>
+      isAvailable &&
+      !isStale &&
+      latitude != null &&
+      longitude != null &&
+      !(latitude == 0.0 && longitude == 0.0);
+
+  String get displayStatus {
+    if (!isAvailable ||
+        latitude == null ||
+        longitude == null ||
+        (latitude == 0.0 && longitude == 0.0)) {
+      return 'Location Unavailable';
+    }
+    if (isStale) {
+      return 'Cached Location (Stale)';
+    }
+    return 'Live GPS (±${accuracy?.toStringAsFixed(1) ?? "15"}m)';
+  }
+}
+
 class LocationService {
   static final LocationService _instance = LocationService._internal();
 
@@ -34,6 +81,58 @@ class LocationService {
       debugPrint('❌ Location permission error: $e');
       return false;
     }
+  }
+
+  /// Get best available location without fabricating coordinates:
+  /// 1. Attempts fresh high-accuracy GPS within timeout.
+  /// 2. If fresh acquisition fails, falls back to last known position (labeled stale).
+  /// 3. If neither is available, returns LocationSnapshot.unavailable().
+  static Future<LocationSnapshot> getBestAvailableLocation({
+    Duration freshTimeout = const Duration(seconds: 8),
+  }) async {
+    try {
+      final hasPermission = await requestLocationPermission();
+      if (!hasPermission) {
+        return const LocationSnapshot.unavailable();
+      }
+
+      // 1. Fresh GPS coordinates
+      try {
+        final position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high,
+          timeLimit: freshTimeout,
+        );
+        if (!(position.latitude == 0.0 && position.longitude == 0.0)) {
+          return LocationSnapshot(
+            latitude: position.latitude,
+            longitude: position.longitude,
+            accuracy: position.accuracy,
+            timestamp: position.timestamp,
+            isStale: false,
+            isAvailable: true,
+          );
+        }
+      } catch (freshErr) {
+        debugPrint('⚠️ Fresh GPS timed out/failed ($freshErr), falling back to cached location');
+      }
+
+      // 2. Cached/last known location (marked stale)
+      final lastKnown = await Geolocator.getLastKnownPosition();
+      if (lastKnown != null && !(lastKnown.latitude == 0.0 && lastKnown.longitude == 0.0)) {
+        return LocationSnapshot(
+          latitude: lastKnown.latitude,
+          longitude: lastKnown.longitude,
+          accuracy: lastKnown.accuracy,
+          timestamp: lastKnown.timestamp,
+          isStale: true,
+          isAvailable: true,
+        );
+      }
+    } catch (e) {
+      debugPrint('❌ Best available location error: $e');
+    }
+
+    return const LocationSnapshot.unavailable();
   }
 
   /// Get current location

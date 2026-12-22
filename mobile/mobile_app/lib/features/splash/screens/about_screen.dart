@@ -20,7 +20,7 @@ class AboutScreen extends StatelessWidget {
         Navigator.of(context).pushReplacementNamed('/nearby-alerts');
       }
     } else {
-      Navigator.of(context).pushNamed('/auth');
+      Navigator.of(context).pushReplacementNamed('/home');
     }
   }
 
@@ -44,42 +44,46 @@ class AboutScreen extends StatelessWidget {
                 height: 120,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.redAccent.withOpacity(0.1),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Theme.of(context).colorScheme.primary.withOpacity(0.2),
+                      blurRadius: 20,
+                      spreadRadius: 5,
+                    ),
+                  ],
                 ),
-                child: const Icon(
-                  Icons.map,
-                  size: 60,
-                  color: Colors.redAccent,
+                child: ClipOval(
+                  child: Image.asset(
+                    'assets/logo.png',
+                    width: 120,
+                    height: 120,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
               const SizedBox(height: 32),
-              const Text(
+              Text(
                 'Welcome to Rapid Response',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 28,
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: Colors.black87,
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'AI-Powered Crisis Management',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.redAccent,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.1,
                 ),
               ),
               const SizedBox(height: 32),
-              const Text(
-                'This application connects people in emergencies with professional and crowdsourced volunteer responders instantly. \n\nPowered by Google Maps for precise routing, Twilio for communication, and Gemini AI for intelligent crisis triage.',
+              Text(
+                'This application connects people in emergencies with professional and crowdsourced volunteer responders instantly. \n\nPowered by OpenStreetMap for mapping, Fast2SMS for communication, and Gemini AI for intelligent crisis triage.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 15,
-                  color: Colors.black54,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   height: 1.5,
                 ),
               ),
@@ -102,7 +106,16 @@ class AboutScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
+              TextButton.icon(
+                onPressed: () => Navigator.of(context).pushNamed('/incident-report'),
+                icon: const Icon(Icons.report_problem_outlined, color: Colors.redAccent),
+                label: const Text(
+                  'Report Emergency Anonymously (No Login)',
+                  style: TextStyle(fontWeight: FontWeight.w600, color: Colors.redAccent),
+                ),
+              ),
+              const SizedBox(height: 16),
             ],
           ),
         ),

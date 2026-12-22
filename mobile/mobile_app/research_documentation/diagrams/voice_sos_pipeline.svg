@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 680" width="100%" height="100%">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .step-box { fill: #1e293b; stroke: #38bdf8; stroke-width: 2; rx: 8; }
+      .ai-box { fill: #1e293b; stroke: #818cf8; stroke-width: 2; rx: 8; }
+      .heuristic-box { fill: #1e293b; stroke: #f59e0b; stroke-width: 2; rx: 8; }
+      .decision-box { fill: #334155; stroke: #94a3b8; stroke-width: 1.5; rx: 4; }
+      .text-title { font-family: system-ui, sans-serif; font-size: 13px; font-weight: bold; fill: #f8fafc; }
+      .text-body { font-family: system-ui, sans-serif; font-size: 11px; fill: #cbd5e1; }
+      .text-accent { font-family: system-ui, sans-serif; font-size: 11px; font-weight: bold; fill: #38bdf8; }
+      .arrow { stroke: #38bdf8; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+      .arrow-purple { stroke: #818cf8; stroke-width: 2; fill: none; marker-end: url(#arrow-purple-head); }
+      .arrow-amber { stroke: #f59e0b; stroke-width: 2; fill: none; marker-end: url(#arrow-amber-head); }
+    </style>
+    <marker id="arrowhead" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto">
+      <polygon points="0 0, 6 2, 0 4" fill="#38bdf8" />
+    </marker>
+    <marker id="arrow-purple-head" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto">
+      <polygon points="0 0, 6 2, 0 4" fill="#818cf8" />
+    </marker>
+    <marker id="arrow-amber-head" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto">
+      <polygon points="0 0, 6 2, 0 4" fill="#f59e0b" />
+    </marker>
+  </defs>
+
+  <rect width="950" height="680" class="bg" />
+
+  <!-- HEADER -->
+  <text x="475" y="32" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="bold" fill="#f8fafc">ResQ AI: Voice SOS and AI Incident Triage Pipeline</text>
+  <text x="475" y="52" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#94a3b8">Acoustic Audio Ingestion • Cloud NLP Triage • Local Regex Keyword Fallback • Citizen Oversight</text>
+
+  <!-- STEP 1: INGESTION -->
+  <rect x="40" y="80" width="260" height="130" class="step-box" />
+  <text x="55" y="105" class="text-title">1. Acoustic Speech Ingestion</text>
+  <text x="55" y="125" class="text-body">• RECORD_AUDIO runtime permission check</text>
+  <text x="55" y="142" class="text-body">• speech_to_text package v7.0.0 engine</text>
+  <text x="55" y="159" class="text-body">• Real-time audio stream buffering</text>
+  <text x="55" y="176" class="text-body">• Interactive wave animation &amp; live preview</text>
+  <text x="55" y="195" class="text-accent">Output: Raw Transcribed Text String</text>
+
+  <!-- STEP 2: USER CONFIRMATION & EDIT -->
+  <rect x="345" y="80" width="260" height="130" class="step-box" />
+  <text x="360" y="105" class="text-title">2. Citizen Review &amp; Edit Gate</text>
+  <text x="360" y="125" class="text-body">• Real-time editable transcript TextField</text>
+  <text x="360" y="142" class="text-body">• Manual correction of speech errors</text>
+  <text x="360" y="159" class="text-body">• "ANALYZE &amp; DISPATCH" explicit trigger</text>
+  <text x="360" y="176" class="text-body">• Zero unintended automatic dispatches</text>
+  <text x="360" y="195" class="text-accent">Ethical AI: Human-in-the-loop control</text>
+
+  <!-- STEP 3: CONNECTIVITY FORK -->
+  <rect x="650" y="105" width="250" height="80" class="decision-box" />
+  <text x="665" y="130" class="text-title" fill="#f8fafc">Network Reachability Check</text>
+  <text x="665" y="150" class="text-body">• If Online: Cloud AI Ingestion</text>
+  <text x="665" y="168" class="text-body">• If Offline: Local Heuristic Engine</text>
+
+  <!-- ARROWS TOP -->
+  <path d="M 300 145 L 345 145" class="arrow" />
+  <path d="M 605 145 L 650 145" class="arrow" />
+
+  <!-- DUAL BRANCHES -->
+  <!-- BRANCH A: CLOUD AI -->
+  <path d="M 775 185 L 775 250 L 530 250" class="arrow-purple" />
+  <rect x="50" y="270" width="460" height="190" class="ai-box" />
+  <text x="65" y="295" class="text-title" fill="#818cf8">PATH A: Cloud AI &amp; NLP Incident Extraction (Online)</text>
+  
+  <text x="65" y="320" class="text-body" font-weight="bold">Primary Analyzer:</text>
+  <text x="180" y="320" class="text-body">POST /api/ai/analyze/text (Smart India Hackathon AI Model)</text>
+  <text x="65" y="340" class="text-body" font-weight="bold">Secondary Fallback:</text>
+  <text x="195" y="340" class="text-body">POST /api/alerts/analyze (Gemini 1.5 Flash Endpoint)</text>
+  
+  <text x="65" y="365" class="text-body">• Formatted JSON Schema: Category, Severity, Summary, Victims Count</text>
+  <text x="65" y="382" class="text-body">• Actionable Guidance extraction (First aid instructions, evacuation flags)</text>
+  <text x="65" y="400" class="text-body">• Timeout protection: 12-second abort -> fall back to Path B</text>
+  <text x="65" y="420" class="text-accent" fill="#818cf8">Result: High-fidelity structured triage payload</text>
+
+  <!-- BRANCH B: OFFLINE HEURISTICS -->
+  <path d="M 775 185 L 775 300 L 890 300 L 890 480 L 800 480" class="arrow-amber" />
+  <rect x="540" y="270" width="370" height="190" class="heuristic-box" />
+  <text x="555" y="295" class="text-title" fill="#f59e0b">PATH B: Local Keyword Fallback (Offline / Low Signal)</text>
+  
+  <text x="555" y="320" class="text-body">• Deterministic regex / token matching in EmergencyProvider</text>
+  <text x="555" y="340" class="text-body">• Fire: "fire", "burn", "smoke", "flame", "cylinder"</text>
+  <text x="555" y="358" class="text-body">• Medical: "hurt", "blood", "breath", "unconscious", "heart"</text>
+  <text x="555" y="376" class="text-body">• Natural Disaster: "flood", "earthquake", "building collapse"</text>
+  <text x="555" y="394" class="text-body">• Default assignment: GENERAL_EMERGENCY (Severity: HIGH)</text>
+  <text x="555" y="420" class="text-accent" fill="#f59e0b">Result: Zero-latency offline classification</text>
+
+  <!-- UNIFICATION & DISPATCH -->
+  <path d="M 280 460 L 280 500 L 450 500 L 450 520" class="arrow" />
+  <path d="M 725 460 L 725 500 L 450 500 L 450 520" class="arrow" />
+
+  <rect x="180" y="520" width="590" height="130" class="step-box" />
+  <text x="195" y="545" class="text-title">4. Unified Payload Generation &amp; Write-Ahead Logging</text>
+  <text x="195" y="568" class="text-body">• Attach accurate GPS Lat/Lng &amp; device timestamp</text>
+  <text x="195" y="586" class="text-body">• Mint clientIncidentId (rep_&lt;epoch_millis&gt;_&lt;random_int&gt;)</text>
+  <text x="195" y="604" class="text-body">• Write to Hive WAL Box: offline_queue_v1 (Atomic state: PENDING)</text>
+  <text x="195" y="625" class="text-accent">Proceed to Dispatch: Backend Ingestion or WAL Retrial Queue</text>
+</svg>

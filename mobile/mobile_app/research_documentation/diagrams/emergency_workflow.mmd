@@ -1,0 +1,52 @@
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Citizen as Citizen User
+    participant Mobile as ResQ AI Flutter App
+    participant HiveWAL as Local Hive WAL Box
+    participant NetProber as Connectivity Engine
+    participant Backend as Express API Server
+    participant Orch as Notification Orchestrator
+    participant SMSGateway as Fast2SMS / Twilio Gateway
+    participant Official as Official Emergency Command<br/>(Fire & Rescue / Medical)
+    participant Responders as Ordinary Civilian Responders
+
+    Citizen->>Mobile: Initiates Emergency (Voice SOS / 1-Tap / Form)
+    Mobile->>Mobile: Acquire GPS Coordinates & Validate Payload
+    Mobile->>Mobile: Generate clientIncidentId (rep_<timestamp>_<rand>)
+    Mobile->>HiveWAL: Persist report in WAL (Status: PENDING)
+    
+    alt Online (Wi-Fi or Mobile Data)
+        Mobile->>Backend: POST /api/incidents (with Idempotency-Key)
+        alt Backend Acknowledged
+            Backend->>Orch: Ingest Incident & Trigger Triage
+            Backend-->>Mobile: HTTP 201 Created (Incident Registered)
+            Mobile->>HiveWAL: Mark status = TRANSMITTED
+            Mobile-->>Citizen: Update UI: Status = ACKNOWLEDGED / DISPATCHED
+            
+            par Official Service Notification
+                Orch->>SMSGateway: Send Priority SMS (+91-9019075061 or +91-7975419194)
+                SMSGateway-->>Official: Deliver Critical Dispatch Dispatch SMS
+                Orch->>Official: FCM High-Priority Push Notification
+            and Ordinary Responder Distribution
+                Orch->>Responders: FCM Push (Perimeter Alert / Safe Zone Guidance)
+            end
+        else Submission Timed Out / Network Dropped
+            Mobile->>HiveWAL: Retain as PENDING in WAL
+            Mobile-->>Citizen: Display "QUEUED LOCALLY - SYNC PENDING"
+        end
+    else Complete Network Outage (Offline)
+        Mobile->>HiveWAL: Retain as PENDING in WAL
+        Mobile-->>Citizen: Display "OFFLINE QUEUE ACTIVE (Retries automatically)"
+        loop Every 20 Seconds Reachability Heartbeat
+            NetProber->>Backend: GET /health (Probe)
+            alt Connectivity Restored
+                NetProber->>Mobile: Trigger syncOfflineQueue()
+                Mobile->>Backend: Replay Queued Incidents with Idempotency-Key
+                Backend-->>Mobile: HTTP 201 Created (Deduplicated)
+                Mobile->>HiveWAL: Mark status = TRANSMITTED / Remove from Queue
+                Mobile-->>Citizen: Real-time Notification: "Report Synchronized"
+            end
+        end
+    end
+```

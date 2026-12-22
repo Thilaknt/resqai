@@ -80,6 +80,7 @@ abstract class AppColors {
   // ========== SEMANTIC ALIASES ==========
   // Primary action
   static const Color primary = blue600;
+  static const Color primaryBlue = blue600;
   static const Color primaryLight = blue100;
   static const Color primaryDark = blue900;
 
@@ -99,9 +100,14 @@ abstract class AppColors {
   static const Color borderDefault = gray400;
   static const Color borderDark = gray600;
 
-  // ========== DARK MODE COLORS (Future) ==========
-  // static const Color darkBackground = Color(0xFF0F172A);
-  // static const Color darkSurface = Color(0xFF1E293B);
+  // ========== DARK MODE COLORS ==========
+  static const Color darkBackground = Color(0xFF121212); // Deep neutral
+  static const Color darkSurface = Color(0xFF1A1A1A);
+  static const Color darkSurfaceLight = Color(0xFF242424);
+  static const Color darkTextPrimary = Color(0xFFF3F4F6); // Gray 100
+  static const Color darkTextSecondary = Color(0xFF9CA3AF); // Gray 400
+  static const Color darkBorder = Color(0xFF374151); // Gray 700
+  static const Color darkBorderLight = Color(0xFF4B5563); // Gray 600
 }
 
 /// Convenience accessor for color by severity

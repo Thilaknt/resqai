@@ -169,9 +169,12 @@ class AlertCard extends StatelessWidget {
                   ),
                 ),
                 if (onDismiss != null)
-                  GestureDetector(
-                    onTap: onDismiss,
-                    child: const Icon(Icons.close, size: 20),
+                  IconButton(
+                    onPressed: onDismiss,
+                    icon: const Icon(Icons.close, size: 20),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                    splashRadius: 22,
                   ),
               ],
             ),
@@ -303,11 +306,11 @@ class StatTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(value, style: AppTypography.displaySmall),
+              Text(value, style: AppTypography.displayXL),
               if (unit != null)
                 Padding(
                   padding: EdgeInsets.only(left: AppSpacing.sm),
-                  child: Text(unit!, style: AppTypography.bodyMedium),
+                  child: Text(unit!, style: AppTypography.body),
                 ),
             ],
           ),
@@ -478,7 +481,7 @@ class EmptyState extends StatelessWidget {
           children: [
             icon,
             SizedBox(height: AppSpacing.xl),
-            Text(title, style: AppTypography.headlineMedium),
+            Text(title, style: AppTypography.sectionTitle),
             SizedBox(height: AppSpacing.md),
             Text(
               message,

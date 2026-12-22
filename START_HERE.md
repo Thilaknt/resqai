@@ -1,186 +1,150 @@
-# ✨ RAPIDCRISIS PROTOTYPE - FINAL STATUS
+# ResQ AI — Getting Started (START HERE)
 
-## 🎉 SYSTEM COMPLETE & OPERATIONAL
-
-**Status: ✅ 100% READY TO RUN**
+Welcome to **ResQ AI**, the intelligent, multi-channel disaster response and emergency management platform. This guide provides exact, step-by-step instructions to set up the development environment, configure endpoints, launch backend services, run tests, and compile fresh Android release APKs.
 
 ---
 
-## ⚡ WHAT YOU NEED TO DO (3 STEPS)
+## 1. Prerequisites
 
-### STEP 1️⃣ - ADD API KEYS (5 minutes)
-**File:** `d:\rapid-response-system\backend\.env`
+Ensure your workstation has the following toolchains installed:
+- **Flutter SDK**: `3.47.0+` (channel stable)
+- **Node.js**: `v18.0.0+` or `v20.0.0+` with npm
+- **Python**: `3.10+` with pip and venv (for secondary FastAPI engine)
+- **Android SDK**: Build-tools `34.0.0+`, Android platform `34`
+- **PowerShell**: Windows PowerShell 5.1 or PowerShell 7+
 
-Replace these 4 lines:
+---
+
+## 2. Environment Configuration
+
+### 2.1 Backend Environment (`backend/.env`)
+Create or edit `backend/.env`:
 ```env
-GEMINI_API_KEY="YOUR_GOOGLE_API_KEY"          ← from aistudio.google.com
-TWILIO_ACCOUNT_SID="YOUR_TWILIO_SID"          ← from twilio.com/console
-TWILIO_AUTH_TOKEN="YOUR_TWILIO_TOKEN"         ← from twilio.com/console
-TWILIO_PHONE_NUMBER="+14155552671"            ← from twilio.com/console
+PORT=3000
+NODE_ENV=development
+GEMINI_API_KEY=""
+FAST2SMS_API_KEY=""
+AUTHORIZED_TEST_RESPONDER_PHONE="7760589665"
+EMERGENCY_SMS_GATEWAY="+917760589665"
+ESCALATION_THRESHOLD_MS=60000
 ```
 
-### STEP 2️⃣ - START BACKEND (1 minute)
+### 2.2 Mobile Client Environment (`mobile/mobile_app/.env`)
+Create or edit `mobile/mobile_app/.env`:
+```env
+GOOGLE_MAPS_API_KEY="NOT_NEEDED_USING_OSM"
+GEMINI_API_KEY=""
+EXPRESS_API_URL="http://10.162.170.239:3000/api"
+SIH_API_URL="http://10.162.170.239:8000/api"
+ALLOW_LAN_HTTP="true"
+EMERGENCY_SMS_GATEWAY="+917760589665"
+AUTHORIZED_TEST_RESPONDER_PHONE="7760589665"
+```
+> [!NOTE]
+> For physical-device local testing, replace `10.162.170.239` with your computer's current Wi-Fi IPv4 address (`ipconfig`). For production cloud deployments, use valid `https://` URLs and set `ALLOW_LAN_HTTP="false"`.
+
+---
+
+## 3. Starting the Backend Services
+
+### Step 1: Start the Primary Express Backend
+Open a terminal and run:
 ```powershell
 cd d:\rapid-response-system\backend
+npm install
 node server.js
 ```
+**Verification**: You should see:
+- `✅ Firebase Admin SDK initialized successfully`
+- `📂 Loaded ... registered device(s) from persistent storage.`
+- `🚀 Server listening on port 3000`
 
-**Wait for:** `✅ Firebase Admin SDK initialized successfully`
+### Step 2: Start the Secondary FastAPI Engine (Optional / Auxiliary GIS)
+In a second terminal:
+```powershell
+cd d:\rapid-response-system\backend\sih_engine
+python -m venv venv
+.\venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```
 
-### STEP 3️⃣ - RUN APP (5 minutes)
+---
+
+## 4. Running the Mobile Application
+
+### In Debug Mode (USB-connected device or emulator):
 ```powershell
 cd d:\rapid-response-system\mobile\mobile_app
+flutter pub get
 flutter run
 ```
 
-**App launches automatically!** 🚀
-
 ---
 
-## 📍 WHERE TO PASTE EACH KEY
+## 5. Building Android APKs
 
-| Key | Get From | Where in .env |
-|-----|----------|---------------|
-| **GEMINI_API_KEY** | https://aistudio.google.com/app/apikey | Line 2 |
-| **TWILIO_ACCOUNT_SID** | https://www.twilio.com/console | Line 3 |
-| **TWILIO_AUTH_TOKEN** | https://www.twilio.com/console | Line 4 |
-| **TWILIO_PHONE_NUMBER** | https://www.twilio.com/console (Phone Numbers) | Line 5 |
+The automated build pipeline at `mobile/mobile_app/scripts/build_android.ps1` separates genuine production releases from local LAN test builds:
 
----
-
-## ✅ WHAT'S ALREADY DONE
-
-- ✅ Backend Express server configured
-- ✅ Firebase Admin SDK initialized
-- ✅ Gemini AI service ready
-- ✅ Twilio SMS service ready
-- ✅ Mobile app Firebase integrated
-- ✅ All API routes functional
-- ✅ Local storage configured
-- ✅ Speech recognition ready
-- ✅ Location services ready
-- ✅ No compilation errors
-- ✅ Zero broken imports
-- ✅ All services initialized
-
----
-
-## 🧪 AFTER RUNNING - TEST WITH
-
-1. **Click SOS Button** on dashboard
-2. **Type emergency message** or record voice
-3. **Click Submit**
-4. ✅ Alert created with AI severity (1-5)
-5. ✅ Responders notified via SMS
-6. ✅ Real-time tracking active
-
----
-
-## 📚 DOCUMENTATION CREATED
-
-I created 5 comprehensive guides for you:
-
-| Guide | Best For | Read Time |
-|-------|----------|-----------|
-| **EXACT_LOCATIONS.md** | Just want to run it | 2 min ⭐ |
-| **COMMANDS_REFERENCE.md** | Copy-paste commands | 3 min |
-| **STEP_BY_STEP_GUIDE.md** | Detailed walkthrough | 10 min |
-| **QUICK_START_GUIDE.md** | Overview & testing | 8 min |
-| **API_KEYS_SETUP_GUIDE.md** | API key details | 12 min |
-
-**Start with:** EXACT_LOCATIONS.md (fastest) ⭐
-
----
-
-## 🎯 ONE FILE TO EDIT
-
+### 5.1 Production Release Build (Public HTTPS Cloud Backend)
+Run this once the backend is running on your public HTTPS domain:
+```powershell
+powershell -ExecutionPolicy Bypass -File mobile/mobile_app/scripts/build_android.ps1 `
+  -BuildMode release `
+  -TargetEnvironment production `
+  -ExpressApiUrl "https://api.resq-ai.org/api" `
+  -SihApiUrl "https://api.resq-ai.org/api" `
+  -AllowLanHttp "false"
 ```
-d:\rapid-response-system\backend\.env
+The compiled production artifact will be generated at:
+`mobile\mobile_app\build_artifacts\resq_ai_release.apk`
+
+### 5.2 Local LAN Testing Build (Development Wi-Fi Subnet)
+For local Wi-Fi bench-testing between a physical phone and your workstation:
+```powershell
+powershell -ExecutionPolicy Bypass -File mobile/mobile_app/scripts/build_android.ps1 `
+  -BuildMode release `
+  -TargetEnvironment lan `
+  -ExpressApiUrl "http://10.162.170.239:3000/api" `
+  -SihApiUrl "http://10.162.170.239:8000/api" `
+  -AllowLanHttp "true"
+```
+The compiled test artifact will be generated at:
+`mobile\mobile_app\build_artifacts\resq_ai_lan_testing.apk`
+*(Notice: LAN testing builds are explicitly labeled to avoid being confused with multi-network production releases).*
+
+---
+
+## 6. Running Automated Verification Tests
+
+Verify the system before field deployment:
+```powershell
+# 1. Run Backend Incident Lifecycle & Dispatch Tests (8/8)
+node backend/test_phase8_incident_pipeline.js
+
+# 2. Run Flutter Static Analysis
+cd mobile/mobile_app
+flutter analyze
+
+# 3. Run SMS Permission & Play Protect Regression Tests (8/8)
+flutter test test/sms_permission_and_play_protect_regression_test.dart
+
+# 4. Run Phase 8 Complete Emergency Pipeline Tests (18/18)
+flutter test test/phase8_complete_emergency_pipeline_test.dart
 ```
 
-That's literally the only file you need to modify.
-Everything else is already configured! ✅
-
 ---
 
-## 🚀 FEATURES ACTIVE
+## 7. Troubleshooting Common Issues
 
-✨ Emergency Alert System
-✨ Voice Input Recognition  
-✨ AI-Powered Analysis (Gemini)
-✨ SMS Notifications (Twilio)
-✨ Real-Time Tracking
-✨ Location Services
-✨ Offline-First Storage
-✨ Firebase Sync
-✨ Multi-Platform (iOS/Android)
+### Issue 1: `BackendConfigurationException(FastAPI/SIH)` in Release Mode
+- **Cause**: Release builds require explicit compile-time environment variables or `.env` configuration.
+- **Solution**: Run `build_android.ps1`, which automatically injects `--dart-define=EXPRESS_API_URL=...` and `--dart-define=SIH_API_URL=...`. Ensure `ALLOW_LAN_HTTP="true"` if using private LAN IP addresses.
 
----
+### Issue 2: "App was denied access to SMS" or Screen Stuck Transmitting
+- **Cause**: Android runtime permission was denied or timed out.
+- **Solution**: The app automatically records the report to local WAL, marks delivery status as `BLOCKED_PERMISSION`, and unblocks the UI immediately without freezing.
 
-## 📞 SUPPORT RESOURCES
-
-**All answers are in your guides!**
-
-- "Where do I paste keys?" → EXACT_LOCATIONS.md
-- "How do I get keys?" → API_KEYS_SETUP_GUIDE.md
-- "What commands?" → COMMANDS_REFERENCE.md
-- "Is something broken?" → STEP_BY_STEP_GUIDE.md
-- "How does it work?" → QUICK_START_GUIDE.md
-
----
-
-## 🎯 QUICK CHECKLIST
-
-Before Running:
-- [ ] Read EXACT_LOCATIONS.md
-- [ ] Got your 4 API keys
-- [ ] Edited `.env` file
-- [ ] Saved the file
-
-Running:
-- [ ] Terminal 1: Backend started
-- [ ] Terminal 2: App running
-- [ ] App visible on device
-
-Testing:
-- [ ] Clicked SOS button
-- [ ] Sent emergency alert
-- [ ] Saw severity score
-- [ ] SMS notification sent
-
----
-
-## 💡 REMEMBER
-
-### The absolute minimum to run:
-1. Add 4 keys to `.env`
-2. Run `node server.js`
-3. Run `flutter run`
-4. Click SOS button
-5. Done!
-
-### Total time: **~15 minutes**
-
----
-
-## ✨ YOUR RAPIDCRISIS PROTOTYPE IS READY!
-
-All systems operational ✅
-All services initialized ✅
-All errors cleared ✅
-All documentation created ✅
-
-**Let's go! 🚀**
-
----
-
-## 📖 START HERE
-
-👉 **Read First:** EXACT_LOCATIONS.md (2 pages, super simple)
-
-This will tell you:
-- Exact file to edit
-- Exact lines to change
-- Exact commands to run
-
-That's all you need!
+### Issue 3: Incident Missing from Map
+- **Cause**: The incident had invalid coordinates (`0.0, 0.0`) or was flagged as a test record.
+- **Solution**: The app uses `LocationService.getBestAvailableLocation` to capture real GPS coordinates before dispatch. Open the filter bar on `/tactical-map` and select **INCIDENTS**.

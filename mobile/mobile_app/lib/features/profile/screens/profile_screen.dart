@@ -198,14 +198,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         children: [
                           const Text('Demo Dispatch Role', style: TextStyle(color: Colors.grey, fontSize: 14)),
                           DropdownButton<String>(
-                            value: ['volunteer', 'responder', 'user'].contains(user.role.toLowerCase()) 
+                            value: ['responder', 'user'].contains(user.role.toLowerCase()) 
                                 ? user.role.toLowerCase() 
-                                : 'volunteer',
+                                : 'user',
                             dropdownColor: Theme.of(context).cardColor,
-                            items: ['volunteer', 'responder', 'user'].map((String val) {
+                            items: ['responder', 'user'].map((String val) {
                               return DropdownMenuItem<String>(
                                 value: val,
-                                child: Text(val.toUpperCase(), style: const TextStyle(color: Colors.black87, fontSize: 14)),
+                                child: Text(val == 'responder' ? 'RESPONDER' : 'CITIZEN', style: const TextStyle(color: Colors.black87, fontSize: 14)),
                               );
                             }).toList(),
                             onChanged: (newRole) {
@@ -238,13 +238,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             TextButton(
                               onPressed: () async {
-                                await authProvider.logout();
+                                await authProvider.switchRole('citizen');
                                 if (mounted) {
-                                  Navigator.of(context)
-                                      .pushReplacementNamed('/auth');
+                                  Navigator.of(context).pushReplacementNamed('/home');
                                 }
                               },
-                              child: const Text('Yes, Logout'),
+                              child: const Text('Reset to Citizen'),
                             ),
                           ],
                         ),

@@ -33,6 +33,16 @@ class _NearbyAlertsScreenState extends State<NearbyAlertsScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            } else {
+              Navigator.pushReplacementNamed(context, '/dashboard');
+            }
+          },
+        ),
         title: Consumer<AuthProvider>(
           builder: (context, auth, _) {
             final role = auth.currentUser?.role.toLowerCase() ?? 'volunteer';

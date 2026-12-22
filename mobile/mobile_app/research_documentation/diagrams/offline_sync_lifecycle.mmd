@@ -1,0 +1,36 @@
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT : User Prepares Report
+    
+    DRAFT --> QUEUED : Offline Detected / Network Failure
+    note right of QUEUED
+      Incident assigned clientIncidentId
+      Persisted in Hive WAL 'offline_queue_v1'
+      User status: "QUEUED LOCALLY - SYNC PENDING"
+      (Never claims 'Delivered')
+    end note
+    
+    DRAFT --> TRANSMITTING : Online (Wi-Fi or Mobile Data)
+    
+    TRANSMITTING --> ACKNOWLEDGED : HTTP 201 Created from Backend
+    TRANSMITTING --> QUEUED : Network Drop / Socket Timeout / 5xx Error
+    
+    QUEUED --> TRANSMITTING : RealtimeService 20s Heartbeat<br/>detects Backend Reached (GET /health)
+    
+    state TRANSMITTING {
+        [*] --> SendRequest : Payload + Idempotency-Key
+        SendRequest --> BackendDeduplication : Received by Orchestrator
+        BackendDeduplication --> WriteLedger : Check clientIncidentId in Ledger
+        WriteLedger --> DispatchOfficial : Route to Fire / EMS / Civilian
+    }
+    
+    ACKNOWLEDGED --> SYNCHRONIZED : Removed from Hive Box / WAL Cleared
+    note right of SYNCHRONIZED
+      Ledger prevents duplicate dispatch
+      FCM Push updates citizen tracking view
+      Incident marked as ACTIVE on Tactical Map
+    end note
+    
+    SYNCHRONIZED --> RESOLVED : Official Agency Resolves Incident
+    RESOLVED --> [*]
+```

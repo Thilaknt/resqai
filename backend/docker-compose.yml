@@ -1,0 +1,63 @@
+# ==============================================================================
+# ResQ AI - Production Docker Compose Stack with Automatic HTTPS (Caddy)
+# ==============================================================================
+version: '3.8'
+
+services:
+  # 1. Primary Express Backend & Notification Orchestrator
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - HOST=0.0.0.0
+      - PORT=3000
+      - DATA_DIR=/app/data
+      - AUTH_SECRET=${AUTH_SECRET}
+      - BACKEND_API_KEY=${BACKEND_API_KEY}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - FAST2SMS_API_KEY=${FAST2SMS_API_KEY}
+      - AUTHORIZED_TEST_RESPONDER_PHONE=${AUTHORIZED_TEST_RESPONDER_PHONE:-7760589665}
+      - EMERGENCY_SMS_GATEWAY=${EMERGENCY_SMS_GATEWAY:-+917760589665}
+      - GOOGLE_APPLICATION_CREDENTIALS=/etc/resq/firebase-service-account.json
+      - FIREBASE_SERVICE_ACCOUNT_JSON=${FIREBASE_SERVICE_ACCOUNT_JSON}
+    volumes:
+      - resq_data:/app/data
+      - ./config/serviceAccountKey.json:/etc/resq/firebase-service-account.json:ro
+    ports:
+      - "3000:3000"
+    networks:
+      - resq-network
+
+  # 2. Optional Automatic HTTPS Reverse Proxy (Caddy with Let's Encrypt TLS)
+  # When deployed on a VPS or cloud instance with a domain name pointing to the server:
+  # Replace 'your-domain.com' with your actual public domain name.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${PUBLIC_DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+    networks:
+      - resq-network
+
+networks:
+  resq-network:
+    driver: bridge
+
+volumes:
+  resq_data:
+  caddy_data:
+  caddy_config:
+
