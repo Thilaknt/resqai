@@ -120,8 +120,8 @@ When internet and backend connectivity are lost (Wi-Fi and mobile data off, cell
 Inspecting `backend/.env` reveals:
 ```ini
 PORT=3000
-GEMINI_API_KEY="AIzaSyAskVeUo11xLB6Z0T7hcTgvyUTALKUbxlw"
-FAST2SMS_API_KEY="n57eGyCO8LiQlaEkHBoNtu2Uz4xvIcd69DKrqV3jWwbXf0ZFA1JYzDI67wNxjrpdtXAVGPKC2klUnLu1"
+GEMINI_API_KEY=""
+FAST2SMS_API_KEY=" "
 ```
 `WHATSAPP_API_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` are **UNSET**.
 
