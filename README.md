@@ -92,7 +92,41 @@ D:\rapid-response-system
 
 ---
 
-## 5. Documentation Directory
+## 5. Backend Connectivity, Deployment & Android APK Setup
+
+### Unified Backend Architecture
+- All core online incident workflows in this repository (`POST /api/auth/login`, `POST/GET/PATCH /api/incidents`, `GET/POST/PATCH /api/assignments`, `GET /api/agencies`, `GET/PUT/POST /api/responders`, `GET /api/gis/overview`, `POST /api/matching/recommend`, `POST /api/notifications/register-device`, `GET/POST /api/notifications`, `POST /api/ai/analyze/text`, and `GET /health`) are served directly by the **Express backend** (`backend/`).
+- No separate `sihBridge.js` service or FastAPI source code exists inside `D:\rapid-response-system`. External FastAPI (`D:\disaster\backend`, launched optionally via `backend/start_fastapi.ps1`) is only for auxiliary non-core endpoints and is **not required** for online citizen reporting, Admin monitoring, Fire & Rescue, Medical EMS, or ordinary responder workflows.
+
+### Production HTTPS Deployment (Render)
+1. Deploy `https://github.com/Thilaknt/resqai` (`main` branch) to Render using [`render.yaml`](render.yaml) (single-instance Docker web service, `backend/Dockerfile`, `numInstances: 1`, persistent disk mounted at `/app/data`).
+2. Configure required secrets in Render: `GEMINI_API_KEY`, `FIREBASE_SERVICE_ACCOUNT_JSON`, and optional `ALLOWED_ORIGINS`, `BACKEND_API_KEY`, `FAST2SMS_API_KEY`, and portal password overrides (`AUTH_SECRET` auto-generates via `render.yaml`).
+3. Verify the live server returns `"status":"ok"` and `"dataDirWritable":true`:
+   ```powershell
+   curl https://<your-render-service>.onrender.com/health
+   ```
+
+### Building the Android Release APK
+Run [`mobile/mobile_app/scripts/build_android.ps1`](mobile/mobile_app/scripts/build_android.ps1) with the **verified public HTTPS `ExpressApiUrl`** (`SIH_API_URL` is optional and defaults to `EXPRESS_API_URL`; production builds reject `http://`, `localhost`, `127.0.0.1`, `10.0.2.2`, and private LAN IPs):
+```powershell
+cd D:\rapid-response-system\mobile\mobile_app
+.\scripts\build_android.ps1 `
+  -BuildMode release `
+  -TargetEnvironment production `
+  -ExpressApiUrl "https://<your-render-service>.onrender.com/api"
+```
+Output APK: `mobile/mobile_app/build_artifacts/resq_ai_release.apk` (with checksum & signing metadata in `build_manifest.json`). Note: without `android/key.properties`, Gradle signs with the Android debug certificate for controlled device testing only.
+
+### Local Backend Verification (Isolated Storage)
+```powershell
+cd D:\rapid-response-system\backend
+node test_phase8_incident_pipeline.js
+node test_online_lifecycle_e2e.js
+```
+
+---
+
+## 6. Documentation Directory
 
 For complete technical documentation, refer to:
 - [**START_HERE.md**](START_HERE.md): Step-by-step setup, configuration, and build instructions.

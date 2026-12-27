@@ -253,26 +253,33 @@ if ($effectiveTargetEnv -eq "production") {
         Write-Host "❌ FATAL: Production release build requires explicit EXPRESS_API_URL. Build aborted." -ForegroundColor Red
         exit 1
     }
-    if (-not $resolvedSihUrl -or $resolvedSihUrl.Trim() -eq "") {
-        Write-Host "❌ FATAL: Production release build requires explicit SIH_API_URL. Build aborted." -ForegroundColor Red
-        exit 1
-    }
 
     $isExpressHttps = $resolvedExpressUrl.ToLower().StartsWith("https://")
-    $isSihHttps = $resolvedSihUrl.ToLower().StartsWith("https://")
     $isExpressPrivate = Test-IsPrivateOrLoopbackHost $resolvedExpressUrl
-    $isSihPrivate = Test-IsPrivateOrLoopbackHost $resolvedSihUrl
 
-    if (-not $isExpressHttps -or -not $isSihHttps -or $isExpressPrivate -or $isSihPrivate) {
-        Write-Host "`n❌ FATAL: Production release build requires genuine public HTTPS endpoints (e.g. https://api.yourdomain.com/api)." -ForegroundColor Red
+    if (-not $isExpressHttps -or $isExpressPrivate) {
+        Write-Host "`n❌ FATAL: Production release build requires a genuine public HTTPS EXPRESS_API_URL (e.g. https://api.yourdomain.com/api)." -ForegroundColor Red
         Write-Host "  Private LAN / loopback hostnames, RFC1918 IPs, or insecure HTTP schemes are STRICTLY FORBIDDEN for production releases." -ForegroundColor Red
         Write-Host "  Detected Express URL: $resolvedExpressUrl" -ForegroundColor Yellow
-        Write-Host "  Detected SIH URL:     $resolvedSihUrl" -ForegroundColor Yellow
         Write-Host "`n  ResQ AI production releases require operational users to communicate across independent mobile networks (Jio, Airtel, Wi-Fi)." -ForegroundColor Yellow
         Write-Host "  To build an APK specifically for local Wi-Fi / private LAN testing instead, execute:" -ForegroundColor Cyan
         Write-Host "    .\scripts\build_android.ps1 -TargetEnvironment lan -AllowLanHttp true" -ForegroundColor Cyan
         Write-Host "  This will generate 'resq_ai_lan_testing.apk' without misrepresenting it as a production release.`n" -ForegroundColor Cyan
         exit 1
+    }
+
+    # Optional legacy SIH_API_URL: validate only if explicitly supplied, otherwise unify on EXPRESS_API_URL
+    if ($resolvedSihUrl -and $resolvedSihUrl.Trim() -ne "") {
+        $isSihHttps = $resolvedSihUrl.ToLower().StartsWith("https://")
+        $isSihPrivate = Test-IsPrivateOrLoopbackHost $resolvedSihUrl
+        if (-not $isSihHttps -or $isSihPrivate) {
+            Write-Host "`n❌ FATAL: Explicitly supplied SIH_API_URL must be a genuine public HTTPS URL." -ForegroundColor Red
+            Write-Host "  Detected SIH URL: $resolvedSihUrl" -ForegroundColor Yellow
+            exit 1
+        }
+    } else {
+        $resolvedSihUrl = $resolvedExpressUrl
+        Write-Host "  ℹ️ SIH_API_URL omitted — using unified ResQ AI Express backend ($resolvedExpressUrl)." -ForegroundColor Cyan
     }
 
     $resolvedAllowLan = "false"

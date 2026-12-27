@@ -243,11 +243,12 @@ void main() {
         expect(result!['status'], 'ok');
       });
 
-      test('ApiService.checkFastApiHealth connects to running FastAPI server', () async {
+      test('ApiService.checkFastApiHealth resolves unified Express /api/health contract', () async {
         final result = await ApiService.checkFastApiHealth();
         expect(result, isNotNull);
-        expect(result!['status'], 'HEALTHY');
-        expect(result['components'], isNotNull);
+        expect(result!['status'], 'ok');
+        expect(result['services'], isA<Map>());
+        expect(result['dataDirWritable'], isTrue);
       });
     });
   });

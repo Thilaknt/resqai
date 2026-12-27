@@ -216,13 +216,19 @@ class ApiService {
     return 'http://localhost:8000/api';
   }
 
-  /// Base URL for the Primary Express Backend (Emergency SOS, Fast2SMS, Gemini analysis)
+  /// Base URL for the Primary Authoritative ResQ AI Backend (Express)
   static String get baseUrl => resolveExpressUrl();
 
-  /// Base URL for the SIH Disaster Management FastAPI Engine (Shelters, GIS, Weather, Risk, Relief, Recovery)
-  static String get sihBaseUrl => resolveSihUrl();
+  /// Legacy secondary URL alias. Defaults to [baseUrl] when SIH_API_URL is not
+  /// explicitly configured so ResQ AI runs independently without FastAPI/SIH.
+  static String get sihBaseUrl {
+    if (_configuredSihUrl != null && _configuredSihUrl!.trim().isNotEmpty) {
+      return resolveSihUrl();
+    }
+    return baseUrl;
+  }
 
-  /// Active probe for true backend reachability (probes /health endpoint)
+  /// Active probe for true backend reachability (probes Express /health endpoint)
   /// Crucial for Phase 5.6: Detects actual backend reachability rather than relying
   /// only on the device's Wi-Fi or mobile-data interface indicator.
   static Future<bool> isBackendReachable({Duration timeout = const Duration(seconds: 2)}) async {
@@ -231,13 +237,14 @@ class ApiService {
       final response = await http.get(healthUri).timeout(timeout);
       return response.statusCode == 200;
     } catch (_) {
-      try {
-        final sihHealthUri = Uri.parse(sihBaseUrl.replaceAll('/api', '/docs'));
-        final response = await http.get(sihHealthUri).timeout(timeout);
-        return response.statusCode == 200;
-      } catch (_) {
-        return false;
+      if (sihBaseUrl != baseUrl) {
+        try {
+          final sihHealthUri = Uri.parse(sihBaseUrl.replaceAll('/api', '/docs'));
+          final response = await http.get(sihHealthUri).timeout(timeout);
+          return response.statusCode == 200;
+        } catch (_) {}
       }
+      return false;
     }
   }
 
@@ -319,11 +326,16 @@ class ApiService {
     }
   }
 
-  /// Returns whether production backend URLs have been explicitly configured with HTTPS.
+  /// Returns whether production backend URL has been explicitly configured with HTTPS.
+  /// SIH_API_URL is optional; if omitted, all operational routes use EXPRESS_API_URL.
   static bool get isProductionConfigured {
     final expressUrl = _configuredExpressUrl;
     final sihUrl = _configuredSihUrl;
-    return isValidProductionUrl(expressUrl) && isValidProductionUrl(sihUrl);
+    if (!isValidProductionUrl(expressUrl)) return false;
+    if (sihUrl != null && sihUrl.trim().isNotEmpty) {
+      return isValidProductionUrl(sihUrl);
+    }
+    return true;
   }
 
   /// Verifies if current active endpoints use unencrypted cleartext HTTP.
@@ -1483,7 +1495,11 @@ class ApiService {
       debugPrint('⚠️ Express live location sync note: $e');
     }
 
-    // 2. Post to dedicated SIH location history telemetry
+    // 2. Skip separate SIH telemetry when running unified ResQ AI Express backend
+    if (sihBaseUrl == baseUrl) {
+      return expressSuccess;
+    }
+
     try {
       final locRes = await http.post(
         Uri.parse('$sihBaseUrl/responders/$responderId/location'),
@@ -1959,10 +1975,10 @@ class ApiService {
     String text, {
     String? token,
   }) async {
-    // 1. Try SIH FastAPI AI analyzer
+    // 1. Try unified ResQ AI Express AI analyzer
     try {
       final response = await http.post(
-        Uri.parse('$sihBaseUrl/ai/analyze/text'),
+        Uri.parse('$baseUrl/ai/analyze/text'),
         headers: _getHeaders(token: token),
         body: jsonEncode({'text': text}),
       ).timeout(const Duration(seconds: 8));
@@ -1972,7 +1988,7 @@ class ApiService {
         return IncidentAiAnalysisData.fromMap(data);
       }
     } catch (e) {
-      debugPrint('⚠️ SIH AI analyzer unavailable, trying Express Gemini fallback: $e');
+      debugPrint('⚠️ Express AI /ai/analyze/text unavailable, trying /alerts/analyze fallback: $e');
     }
 
     // 2. Resilient fallback to Express Gemini service

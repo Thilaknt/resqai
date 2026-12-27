@@ -56,7 +56,7 @@ class RealtimeService {
     _setStatus(RealtimeConnectionStatus.connecting);
 
     try {
-      final base = ApiService.sihBaseUrl;
+      final base = ApiService.baseUrl;
       final wsBase = base.replaceFirst('http://', 'ws://').replaceFirst('https://', 'wss://');
       final wsUrl = '$wsBase/ws';
       debugPrint('🔌 Connecting Realtime WebSocket: $wsUrl');
